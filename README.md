@@ -1,6 +1,6 @@
 # usc-to-scp
 
-(Any Chart File (Chart Cyanvas に対応していた譜面ファイル))を Sonolus の譜面ファイルに変換し、それを Sonolus の SCP ファイルにパックする Web サーバー群。
+譜面ファイル(Chart Cyanvas に対応していた譜面ファイル)を Sonolus の譜面ファイルに変換し、それを Sonolus の SCP ファイルにパックする Web サーバー群。
 
 ## How to setup
 
