@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>chart package test</title>
+  </head>
+  <body>
+    <form id="form">
+      <h1>chart package test</h1>
+      <div class="field">
+        <label for="title">タイトル：</label>
+        <input type="text" name="title" id="title" required />
+      </div>
+      <div class="field">
+        <label for="rating">レート：</label>
+        <input type="number" name="rating" id="rating" required />
+      </div>
+      <div class="field">
+        <label for="artists">アーティスト：</label>
+        <input type="text" name="artists" id="artists" required />
+      </div>
+      <div class="field">
+        <label for="author">作者：</label>
+        <input type="text" name="author" id="author" required />
+      </div>
+      <div class="field">
+        <label for="chart">譜面ファイル：</label>
+        <input type="file" name="chart" id="chart" required />
+      </div>
+      <div class="field">
+        <label for="bgm">BGMファイル：</label>
+        <input type="file" name="bgm" id="bgm" required />
+      </div>
+      <div class="field">
+        <label for="cover">サムネイルファイル：</label>
+        <input type="file" name="cover" id="cover" required />
+      </div>
+      <div class="field"><input type="submit" value="変換" /></div>
+    </form>
+
+    <script>
+      const titleElement = document.getElementById("title");
+      const ratingElement = document.getElementById("rating");
+      const artistsElement = document.getElementById("artists");
+      const authorElement = document.getElementById("author");
+      const chartElement = document.getElementById("chart");
+      const bgmElement = document.getElementById("bgm");
+      const coverElement = document.getElementById("cover");
+
+      const fileReader = new FileReader();
+
+      async function submit() {
+        const response = await fetch("/pack", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            title: titleElement.value,
+            rating: ratingElement.value,
+            artists: artists.value,
+            author: authorElement.value,
+            chart: await readFileAsBinary(chartElement.files[0]),
+            bgm: await readFileAsBinary(bgmElement.files[0]),
+            cover: await readFileAsBinary(coverElement.files[0]),
+          }),
+        });
+
+        if (response.status !== 200) {
+          const jsonData = await response.json();
+          alert(jsonData.detail);
+          return;
+        }
+
+        const blob = await response.blob();
+
+        // ダウンロードリンク作成
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pack.zip";
+        document.body.appendChild(a);
+        a.click();
+
+        // 後始末
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function readFileAsBinary(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsBinaryString(file);
+        });
+      }
+
+      document.getElementById("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        submit();
+      });
+    </script>
+  </body>
+</html>
